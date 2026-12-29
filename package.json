@@ -1,0 +1,1 @@
+{"name":"big-game-hunters-companion","version":"1.0.0","private":true,"description":"Read-only companion for Big Game Hunters","scripts":{"start":"node server.cjs","refresh":"node refresh.cjs","test":"node test.cjs"},"engines":{"node":">=24"}}

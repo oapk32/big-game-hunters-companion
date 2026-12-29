@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Big Game Hunters · Companion</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+ <a class="brand" href="#dashboard"><span class="crest" aria-hidden="true">✦<i></i></span><span>BIG GAME<br><b>HUNTERS</b><small>COMPANION</small></span></a>
+ <nav id="nav" aria-label="Main navigation">
+ <button data-page="dashboard"><span>▤</span> Developer dashboard</button>
+ <button data-page="simulator"><span>⚔</span> DPS laboratory</button>
+ <button data-page="wiki"><span>▣</span> Hunter's codex</button>
+ </nav>
+ <div class="rail-section"><span class="rail-label">GAME LINKS</span><a href="https://github.com/oapk32/big-game-hunters" target="_blank" rel="noopener">↗ Game repository</a><a href="https://github.com/oapk32/big-game-hunters/blob/main/planner.html" target="_blank" rel="noopener">↗ Paragon planner source</a></div>
+ <div class="sidebar-bottom"><span class="lamp"></span><span>Local & read-only<br><small>Game files untouched</small></span></div>
+</aside>
+<main>
+<header class="topbar"><div><span class="breadcrumb">HUNTER'S GUILD</span><span class="slash"> / </span><span id="crumb">Developer dashboard</span></div><div class="top-actions"><span class="build-pill" id="build">Loading…</span><button class="btn small" id="refresh">↻ Refresh data</button></div></header>
+<div id="status" role="status" class="statusline"></div>
+<div id="view" aria-live="polite"><div class="loading">Opening the hunter's archive…</div></div>
+<footer>BIG GAME HUNTERS · UNOFFICIAL DEVELOPMENT COMPANION <span>Source: game repository · No game writes</span></footer>
+</main></div>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,6 @@
+@echo off
+cd /d "%~dp0"
+set BGH_AUTO_REFRESH=0
+start "" http://127.0.0.1:8765
+node server.cjs
+pause
