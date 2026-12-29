@@ -1,0 +1,52 @@
+name: Refresh and deploy player portal
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: companion-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/configure-pages@v5
+      - name: Restore last validated game snapshot
+        uses: actions/cache/restore@v4
+        with:
+          path: data/bundle.json
+          key: bgh-snapshot-${{ github.run_id }}
+          restore-keys: bgh-snapshot-
+      - name: Refresh read-only game source
+        run: node refresh.cjs || echo "::warning::Could not refresh game source; using validated snapshot."
+      - name: Export and validate public portal
+        run: node publish.cjs
+      - name: Cache validated snapshot
+        if: ${{ hashFiles('data/bundle.json') != '' }}
+        uses: actions/cache/save@v4
+        with:
+          path: data/bundle.json
+          key: bgh-snapshot-${{ github.run_id }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy public companion
+        id: deployment
+        uses: actions/deploy-pages@v4
