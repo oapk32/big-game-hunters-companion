@@ -14,20 +14,108 @@ ${panel('Highest base boss health',`<div class="bars">${b.map(x=>bar(x.name,x.hp
 ${panel('Build monitor',`<div class="list">${hist.slice(0,6).map(h=>`<div class="list-row"><div><strong>${esc(h.name||'Build '+h.build)}</strong><br><small>${esc(new Date(h.generatedAt).toLocaleString())}</small></div>${badge('v'+h.build)}</div>`).join('')}</div><div class="notice ${delta?'':'ok'}">${delta?esc(delta.added.length+' added · '+delta.changed.length+' changed · '+delta.removed.length+' removed · '+code.length+' code fingerprints changed'):'Initial pinned snapshot. Subsequent refreshes produce a version comparison automatically.'}</div>`)}
 ${panel('Balance laboratory',`<p class="muted">Compare repeatable direct-damage actions at level 20 under a common uptime assumption. These are not full rotations.</p>${ranking()}<button class="btn small" data-go="simulator">Open DPS laboratory →</button>`,badge('ESTIMATED','warn'),'full')}
 ${panel('Extraction & mechanics review',`<div class="notice">The source projection does not execute the combat loop. Procs, pets, resource rotations, specializations, set effects, Paragon and runtime overrides may need additional adapters.</div><div class="list">${D.warnings.map(x=>`<div class="list-row"><span>${esc(x)}</span>${badge('REVIEW','warn')}</div>`).join('')||'<p class="fine">No extraction errors.</p>'}</div>${code.length?'<h3 class="section-title">Changed modules / functions</h3>'+table(['Type','Name','Status'],code.slice(0,80).map(x=>[esc(x.kind),esc(x.id),badge(x.status,'warn')])):''}${changes.length?'<h3 class="section-title">Changed indexed data</h3>'+table(['Category','Record','Fields / numerical change'],changes.slice(0,100).map(x=>[esc(x.category),esc(x.name),esc(x.details?.length?x.details.map(d=>d.field+': '+fmt(d.before)+' → '+fmt(d.after)).join(', '):x.fields.join(', '))])):''}`,badge('REVIEW QUEUE','warn'),'full')}</div>`}
+const art={centipede:'Hell-Centipede',wyrm:'Dunes-v17',pyro:'Pyromaniac-v21',dknight:'Cavalry-v27'};
+const video=$('#hunt');
+function playback(play){
+  const button=$('#motion');
+  button.textContent=play?'Ⅱ':'▶';
+  button.title=play?'Pause gameplay':'Play gameplay';
+  button.setAttribute('aria-label',button.title);
+  if(play) video.play().catch(()=>playback(false));
+  else video.pause();
+}
+$('#motion').onclick=()=>playback(video.paused);
+playback(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+function link(tab,id,name){
+  return '<a class="xref" href="#wiki/'+encodeURIComponent(tab)+'/'+encodeURIComponent(id)+'">'+esc(name)+'</a>';
+}
+function region(b){
+  const map=D.loot?.guides[b.id]?.map||'';
+  return D.maps.find(m=>map.startsWith(m.name))?.id||b.maps[0]||
+    ({titan:'desert',wyrm:'desert',queen:'jungle',ape:'jungle',golem:'volcano',hound:'cave',witch:'cave',garg:'transyl',vamp:'transyl',horde:'swamp',gship:'frost',rime:'frost',centipede:'volcano',apex:'ocean',sknight:'ocean'})[b.id];
+}
+function mapLink(id){return link('maps',id,D.maps.find(m=>m.id===id)?.name||title(id))}
+function bossLink(b){return link('bosses',b.id,b.name)}
+function material(id){return link('materials',id,matName(id))}
+function indexLoot(){
+  const data=D.loot;
+  const rows=[];
+  for(const b of D.bosses){
+    const add=(id,rule)=>rows.push({boss:b,id,rule});
+    const drops=b.drops;
+    add(drops.head,'First head break');
+    add(drops.limb,'Limb break');
+    add(drops.limb2,'Limb break · 50% bonus');
+    add(drops.kill,'Kill · '+(['centipede','titan'].includes(b.id)?'100%':'66%'));
+    if(!data)continue;
+    if(data.souls[b.id])add('soul_'+data.souls[b.id],'Heroic+ · 1–3 souls');
+    const map=region(b);
+    if(map && !['ocean','town','arena'].includes(map)){
+      D.materials['gem_'+map]=D.maps.find(m=>m.id===map).name+' Gem';
+      add('gem_'+map,'Regional gem · Heroic 1% / Mythical 10%');
+    }
+    for(const r of data.rare.filter(r=>r.boss===b.id)){
+      const factor=['spiderQ','spiderK','garg'].includes(b.id) ? 0.5 : 1;
+      const rates=(r.shared?[1,1,5]:[1,3,10]).map(n=>n*factor+'%');
+      add(r.id,'Rare · '+rates.join(' / '));
+    }
+  }
+  return rows;
+}
+function sources(id){
+  if(id==='oreDiamond')return table(['Mining region','Normal','Heroic','Mythical'],Object.entries(D.loot?.ore||{}).map(([m,r])=>[mapLink(m),...r.map(v=>v+'%')]));
+  if(id==='meat')return ['bear','wolf'].map(m=>link('mobs',m,title(m))).join(' · ');
+  const extra={zflesh:'Shambler · 8%',zbone:'Runner · 8%',zvial:'Plague doctor · 24%'}[id];
+  const rows=loot.filter(r=>r.id===id).map(r=>[bossLink(r.boss),mapLink(region(r.boss)),r.rule]);
+  if(extra)rows.push([link('bosses','horde','Grave Horde'),mapLink('swamp'),extra]);
+  return table(['Hunt','Region','Base drop'],rows)+rateKey(id);
+}
+function rateKey(id){
+  return D.loot?.rare.some(r=>r.id===id)?'<p class="fine">Rare rolls in Normal / Heroic / Mythical order.</p>':'';
+}
+function huntGuide(x){
+  const info=D.loot?.guides[x.id];
+  let out=art[x.id]?'<div class="still"><img alt="'+esc(x.label)+' gameplay" src="media/'+art[x.id]+'.jpg"></div>':'';
+  if(info){
+    const m=wikiTab==='bosses'?region(x):null;
+    out+='<p>'+(m?mapLink(m)+esc(info.map.slice(info.map.split(' · ')[0].length)):esc(info.map))+'</p><p>'+esc(info.desc)+'</p>';
+  }
+  return out;
+}
+function archive(){
+  return '<section class="banner"><span class="overline">BIG GAME HUNTERS</span><h1>Hunter’s Codex</h1><a class="feature" href="#wiki/bosses/centipede">Hell Centipede <span>◆</span> Volcano &nbsp; →</a></section>';
+}
+let loot=[];
+function route(){
+  const [section,tab,id]=location.hash.slice(1).split('/');
+  if(section==='wiki' && ['classes','bosses','materials','maps','mobs','items','champions','difficulty'].includes(tab)){
+    wikiTab=tab;
+    wikiSelected=id||null;
+    wikiSearch='';
+    page='wiki';
+    render();
+    document.querySelector('.entry.active')?.scrollIntoView({block:'nearest'});
+    document.querySelector(id?'#wiki-detail':'.filters')?.scrollIntoView({block:'start'});
+  }else if(section!==page||!$('#view').querySelector('.filters,.hero')){
+    goto(location.hash.slice(1)||'dashboard');
+  }
+}
+
 function wikiData(){switch(wikiTab){case 'classes':return D.classes.map(x=>({...x,label:x.name,sub:x.role}));case'bosses':return D.bosses.map(x=>({...x,label:x.name,sub:'Level '+x.level+' · '+num(x.hp)+' HP'}));case'items':return D.items.map(x=>({...x,label:itemName(x),sub:title(x.slot)+' · '+(D.sets[x.set]?.name||title(x.set))}));case'materials':{let keys=new Set([...Object.keys(D.materials),...D.items.flatMap(x=>Object.keys(x.cost||{})),...D.bosses.flatMap(x=>Object.values(x.drops||{}))]);return [...keys].map(id=>({id,label:matName(id),sub:'Material · '+D.items.filter(i=>i.cost?.[id]).length+' recipes'})).sort((a,b)=>a.label.localeCompare(b.label))}case'champions':return D.champions.map(x=>({...x,label:x.name,sub:clsName(x.cls)+' · '+x.key}));case'maps':return D.maps.map(x=>({...x,label:x.name||title(x.id),sub:x.kicker||title(x.theme)}));case'mobs':return D.mobs.map(x=>({...x,label:x.name||title(x.id),sub:'Small monster'}));default:return []}}
-function wiki(){let options=[['classes','Classes'],['bosses','Bosses'],['items','Equipment & crafting'],['materials','Materials & loot'],['champions','Champion techniques'],['maps','Regions'],['mobs','Small monsters'],['difficulty','Difficulty']];let all=wikiData(),q=wikiSearch.toLowerCase(),items=all.filter(x=>[x.label,x.id,x.sub,x.desc,x.role,...(x.talents||[]).map(t=>t.name+" "+t.desc.join(" ")),...(x.slots||[]).map(t=>t.title),...Object.values(x.name&&typeof x.name==='object'?x.name:{})].filter(Boolean).join(' ').toLowerCase().includes(q));if(!items.find(x=>x.id===wikiSelected))wikiSelected=items[0]?.id;let selected=items.find(x=>x.id===wikiSelected);return hero('FIELD ARCHIVE',"Hunter's codex",'Source-derived hunting knowledge: classes, monster parts, crafting recipes, materials and champion techniques.')+
+function wiki(){let options=[['classes','Classes'],['bosses','Bosses'],['items','Equipment & crafting'],['materials','Materials & loot'],['champions','Champion techniques'],['maps','Regions'],['mobs','Small monsters'],['difficulty','Difficulty']];let all=wikiData(),q=wikiSearch.toLowerCase(),items=all.filter(x=>[x.label,x.id,x.sub,x.desc,x.role,...(x.talents||[]).map(t=>t.name+" "+t.desc.join(" ")),...(x.slots||[]).map(t=>t.title),...Object.values(x.name&&typeof x.name==='object'?x.name:{})].filter(Boolean).join(' ').toLowerCase().includes(q));if(!items.find(x=>x.id===wikiSelected))wikiSelected=items[0]?.id;let selected=items.find(x=>x.id===wikiSelected);return archive()+
 `<div class="filters"><div class="seg">${options.map(([id,n])=>`<button data-wiki-tab="${id}" class="${wikiTab===id?'active':''}">${n}</button>`).join('')}</div></div><div class="filters"><input type="search" id="wiki-search" placeholder="Search the codex…" value="${esc(wikiSearch)}" aria-label="Search codex"><span class="fine" id="wiki-count">${items.length} entries</span>${wikiTab==='items'?'<select id="wiki-class" aria-label="Equipment class">'+D.classes.map(c=>option(c.id,c.name,wikiItemClass)).join('')+'</select>':''}</div>`+(wikiTab==='difficulty'?panel('Difficulty reference',table(['Tier','Health','Part HP','Damage','Speed','Cooldown','Boss XP'],Object.entries(D.difficulty).map(([k,x])=>[badge(x.name,k),...['hp','part','dmg','speed','cd','xp'].map(f=>esc('×'+x[f]))]))+'<p class="fine">Raw source multipliers. Boss and multiplayer exceptions are not modeled here.</p>'):`<div class="grid wiki-layout"><div class="cards" id="wiki-list">${wikiList(items)}</div><section class="panel" id="wiki-detail">${selected?wikiDetail(selected):'<div class="empty">No entries found.</div>'}</section></div>`)}
 function option(v,label,selected){return `<option value="${esc(v)}" ${String(v)===String(selected)?'selected':''}>${esc(label)}</option>`}
-function wikiList(items){const ico={classes:'⚔',bosses:'◆',items:'▰',materials:'✦',champions:'★',maps:'⌖',mobs:'◇'}[wikiTab];return items.map(x=>`<button class="entry ${x.id===wikiSelected?'active':''}" data-wiki-id="${esc(x.id)}"><span class="token-icon" style="color:${/^#[\da-f]{3,8}$/i.test(x.color||'')?x.color:'#e8c57d'}">${ico}</span><span class="entry-body"><em>${esc(x.label)}</em><p>${esc(x.sub)}</p></span><span class="muted">›</span></button>`).join('')||'<div class="empty">No matches.</div>'}
+function wikiList(items){const ico={classes:'⚔',bosses:'◆',items:'▰',materials:'✦',champions:'★',maps:'⌖',mobs:'◇'}[wikiTab];return items.map(x=>`<a href="#wiki/${wikiTab}/${encodeURIComponent(x.id)}" class="entry ${x.id===wikiSelected?'active':''}" data-wiki-id="${esc(x.id)}"><span class="token-icon" style="color:${/^#[\da-f]{3,8}$/i.test(x.color||'')?x.color:'#e8c57d'}">${ico}</span><span class="entry-body"><em>${esc(x.label)}</em><p>${esc(x.sub)}</p></span><span class="muted">›</span></a>`).join('')||'<div class="empty">No matches.</div>'}
 function detailHead(x,ico='✦'){return `<div class="detail-heading"><div class="token-icon big">${ico}</div><div><h2>${esc(x.label)}</h2><p>${esc(x.sub)}</p></div></div>`}
 function talentTree(c,edit=false){return `<div class="talent-grid">${[0,1,2].map(i=>`<div class="talent-col"><h3>${esc(treeName(c,i))}</h3>${c.talents.filter(t=>t.tree===i).sort((a,b)=>a.tier-b.tier).map(t=>`<div class="talent"><strong>${esc(t.name)} ${t.cap?'★':''}</strong><p>Tier ${t.tier+1} · Max ${t.max}${t.runtime?' · Runtime effect (not fully simulated)':''}</p><p>${esc(t.desc[edit?Math.max(0,(sim.talents[t.id]||1)-1):t.max-1])}</p>${edit?`<div class="rank-controls"><button data-talent="${esc(t.id)}" data-inc="-1" ${!sim.talents[t.id]?'disabled':''}>−</button><span>${sim.talents[t.id]||0}/${t.max}</span><button data-talent="${esc(t.id)}" data-inc="1" ${canTalent(t)?'':'disabled'}>+</button></div>`:''}</div>`).join('')}</div>`).join('')}</div>`}
-function wikiDetail(x){let out=detailHead(x);
-if(wikiTab==='classes'){let s=D.baselines[x.id];out+=`<p>${esc(x.tips?.how||x.role)}</p>`+(s?kv({'Level 20 core HP':num(s.stats.maxHp),'Armor':fmt(s.stats.armor),'Move speed':fmt(s.stats.moveSpeed),'Physical multiplier':num(s.stats.physMul,3)+'×','Magic multiplier':num(s.stats.spellMul,3)+'×'}):'')+`<h3 class="section-title">Abilities & controls</h3><div class="section-grid">${x.slots.map(sl=>`<div class="tile"><span class="kbd">${esc(sl.key)}</span><p>${esc(sl.title||'Contextual ability')}</p>${s?.abilities.find(a=>a.key===sl.key)?.lines.filter(l=>l.type==='P'||l.type==='M').map(l=>`<p>${esc(l.label)}: <b>${num(l.value*l.multiplier,1)}</b> ${l.type==='P'?'physical':'magic'}${esc(l.suffix)}</p>`).join('')||''}</div>`).join('')}</div><h3 class="section-title">Talent branches</h3>${talentTree(x)}<h3 class="section-title">Champion techniques</h3><div class="section-grid">${D.champions.filter(c=>c.cls===x.id).map(c=>`<div class="tile"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><p>${esc(c.perk)}</p></div>`).join('')}</div><button class="btn" data-sim-class="${esc(x.id)}">Compare this class →</button>`;}
-else if(wikiTab==='bosses'){const d=D.difficulty[wikiDiff]||{hp:1,part:1,dmg:1,xp:1};out+=`<div class="seg">${Object.keys(D.difficulty).map(k=>`<button data-wiki-diff="${k}" class="${wikiDiff===k?'active':''}">${esc(D.difficulty[k].name)}</button>`).join('')}</div>`+kv({'Definition HP':num(x.hp*d.hp),'Level range':x.levelRange?.join('–')||x.level,'Damage scale':num(x.damageMultiplier*d.dmg,3)+'×','Physical damage received':num(x.physical,2)+'×','Magic damage received':num(x.magic,2)+'×','Base reward XP':num(x.xp*d.xp),'Move speed':fmt(x.speed)})+`<h3 class="section-title">Breakable parts</h3>${table(['Part','HP'],Object.entries(x.parts||{}).map(([k,v])=>[esc(x.partNames?.[k]||title(k)),num(v*d.part)]))}<h3 class="section-title">Material drops</h3>${table(['Drop category','Material'],Object.entries(x.drops||{}).map(([k,v])=>[esc(title(k)),`<button class="btn ghost small" data-material="${esc(v)}">${esc(matName(v))}</button>`]))}<p class="fine">Definition values × tier multipliers. Drop source is indexed, not probability. Runtime HP modifiers, group scaling and special encounters may differ.</p><button class="btn" data-target="${esc(x.id)}">Use as DPS target →</button>`;}
-else if(wikiTab==='items'){let stats=x.stats?.[wikiItemClass];out+=`<p>${esc(D.sets[x.set]?.desc||x.desc||'')}</p><h3 class="section-title">Crafting recipe</h3>${table(['Material','Required'],Object.entries(x.cost||{}).map(([k,v])=>[`<button class="btn ghost small" data-material="${esc(k)}">${esc(matName(k))}</button>`,num(v)]))}<h3 class="section-title">Core stats · ${esc(clsName(wikiItemClass))}</h3>${stats?kv(Object.fromEntries(Object.entries(stats).map(([k,v])=>[title(k),['hp','armor','regen'].includes(k)?fmt(v):pct(v)]))):'<div class="notice">Runtime gear stats not extracted for this item.</div>'}<p class="fine">Rank 0; runtime-only gear effects and bonuses are excluded.</p>`;}
-else if(wikiTab==='materials'){let bosses=D.bosses.filter(b=>Object.values(b.drops||{}).includes(x.id)),items=D.items.filter(i=>i.cost?.[x.id]);out+=`<h3 class="section-title">Known monster sources</h3>${bosses.length?table(['Boss','Drop category'],bosses.map(b=>[`<button class="btn ghost small" data-boss="${esc(b.id)}">${esc(b.name)}</button>`,esc(Object.entries(b.drops).filter(([k,v])=>v===x.id).map(([k])=>title(k)).join(', '))])):'<p class="fine">No direct boss-drop definition found; may come from mining, Heroic souls, rare events or another system.</p>'}<h3 class="section-title">Used in ${items.length} recipes</h3>${table(['Item','Amount'],items.map(i=>[`<button class="btn ghost small" data-item="${esc(i.id)}">${esc(itemName(i))}</button>`,num(i.cost[x.id])]))}`;}
-else if(wikiTab==='champions'){out+=`<p>${esc(x.desc)}</p><div class="notice ok">${esc(x.perk||'Runtime technique; effect requires review.')}</div>${kv({'Class':clsName(x.cls),'Control':x.key,'Base ability':x.base})}<button class="btn ghost small" data-sim-class="${esc(x.cls)}">Open class simulator →</button>`;}
-else if(wikiTab==='maps'){out+=kv({Theme:x.theme||'—',Region:x.kicker||x.name})+'<h3 class="section-title">Initial boss group</h3>'+table(['Boss'],(x.bosses||[]).flat(Infinity).map(id=>[`<button class="btn ghost small" data-boss="${esc(id)}">${esc(D.bosses.find(b=>b.id===id)?.name||id)}</button>`]))+'<p class="fine">Region definition only; additional groups can be spawned by progression.</p>';}
+function wikiDetail(x){let out=detailHead(x)+huntGuide(x);
+if(wikiTab==='classes'){let s=D.baselines[x.id];out+=`<p>${esc(x.tips?.how||x.role)}</p>`+(s?kv({'Level 20 core HP':num(s.stats.maxHp),'Armor':fmt(s.stats.armor),'Move speed':fmt(s.stats.moveSpeed),'Physical multiplier':num(s.stats.physMul,3)+'×','Magic multiplier':num(s.stats.spellMul,3)+'×'}):'')+`<h3 class="section-title">Abilities & controls</h3><div class="section-grid">${x.slots.map(sl=>`<div class="tile"><span class="kbd">${esc(sl.key)}</span><p>${esc(sl.title||'Contextual ability')}</p>${s?.abilities.find(a=>a.key===sl.key)?.lines.filter(l=>l.type==='P'||l.type==='M').map(l=>`<p>${esc(l.label)}: <b>${num(l.value*l.multiplier,1)}</b> ${l.type==='P'?'physical':'magic'}${esc(l.suffix)}</p>`).join('')||''}</div>`).join('')}</div><h3 class="section-title">Talent branches</h3>${talentTree(x)}<h3 class="section-title">Champion techniques</h3><div class="section-grid">${D.champions.filter(c=>c.cls===x.id).map(c=>`<div class="tile"><h3>${link("champions",c.id,c.name)}</h3><p>${esc(c.desc)}</p><p>${esc(c.perk)}</p></div>`).join('')}</div><button class="btn" data-sim-class="${esc(x.id)}">Compare this class →</button>`;}
+else if(wikiTab==='bosses'){const d=D.difficulty[wikiDiff]||{hp:1,part:1,dmg:1,xp:1};out+=`<div class="seg">${Object.keys(D.difficulty).map(k=>`<button data-wiki-diff="${k}" class="${wikiDiff===k?'active':''}">${esc(D.difficulty[k].name)}</button>`).join('')}</div>`+kv({'Definition HP':num(x.hp*d.hp),'Level range':x.levelRange?.join('–')||x.level,'Damage scale':num(x.damageMultiplier*d.dmg,3)+'×','Physical damage received':num(x.physical,2)+'×','Magic damage received':num(x.magic,2)+'×','Base reward XP':num(x.xp*d.xp),'Move speed':fmt(x.speed)})+`<h3 class="section-title">Breakable parts</h3>${table(['Part','HP'],Object.entries(x.parts||{}).map(([k,v])=>[esc(x.partNames?.[k]||title(k)),num(v*d.part)]))}<h3 class="section-title">Material drops</h3>${table(['Material','Base drop'],loot.filter(r=>r.boss.id===x.id).map(r=>[material(r.id),r.rule]))}<p class="fine">Rare rolls in Normal / Heroic / Mythical order. Outside the Colosseum, each prior drop has a 33% repeat roll on kill.</p><button class="btn" data-target="${esc(x.id)}">Use as DPS target →</button>`;}
+else if(wikiTab==='items'){let stats=x.stats?.[wikiItemClass];out+=`<p>${esc(D.sets[x.set]?.desc||x.desc||'')}</p><h3 class="section-title">Crafting recipe</h3>${table(['Material','Required'],Object.entries(x.cost||{}).map(([k,v])=>[`${material(k)}`,num(v)]))}${Object.keys(x.cost).map(id=>`<h3 class="section-title">${material(id)}</h3>${sources(id)}`).join("")}<h3 class="section-title">Core stats · ${esc(clsName(wikiItemClass))}</h3>${stats?kv(Object.fromEntries(Object.entries(stats).map(([k,v])=>[title(k),['hp','armor','regen'].includes(k)?fmt(v):pct(v)]))):'<div class="notice">Runtime gear stats not extracted for this item.</div>'}<p class="fine">Rank 0; runtime-only gear effects and bonuses are excluded.</p>`;}
+else if(wikiTab==='materials'){const items=D.items.filter(i=>i.cost?.[x.id]);out+='<h3 class="section-title">Sources</h3>'+sources(x.id)+`<h3 class="section-title">Used in ${items.length} recipes</h3>`+table(['Item','Amount'],items.map(i=>[link('items',i.id,itemName(i)),num(i.cost[x.id])]))}
+else if(wikiTab==='champions'){out+=link("classes",x.cls,clsName(x.cls))+`<p>${esc(x.desc)}</p><div class="notice ok">${esc(x.perk||'Runtime technique; effect requires review.')}</div>${kv({'Class':clsName(x.cls),'Control':x.key,'Base ability':x.base})}<button class="btn ghost small" data-sim-class="${esc(x.cls)}">Open class simulator →</button>`;}
+else if(wikiTab==='maps'){out+=table(['Hunt','Location'],D.bosses.filter(b=>region(b)===x.id).map(b=>[bossLink(b),esc(D.loot?.guides[b.id]?.map||x.name)]))}
 else{out+=kv(Object.fromEntries(Object.entries(x).filter(([k,v])=>typeof v==='number'||typeof v==='string').filter(([k])=>!['label','sub','id'].includes(k)).map(([k,v])=>[title(k),fmt(v)])));}
 return out;}
 function updateWikiSelection(){let q=wikiSearch.toLowerCase(),items=wikiData().filter(x=>[x.label,x.id,x.sub,x.desc,x.role,...(x.talents||[]).map(t=>t.name+" "+t.desc.join(" ")),...(x.slots||[]).map(t=>t.title),...Object.values(x.name&&typeof x.name==='object'?x.name:{})].filter(Boolean).join(' ').toLowerCase().includes(q));if(!items.find(x=>x.id===wikiSelected))wikiSelected=items[0]?.id;$('#wiki-count').textContent=items.length+' entries';$('#wiki-list')&&($('#wiki-list').innerHTML=wikiList(items));$('#wiki-detail')&&($('#wiki-detail').innerHTML=items.find(x=>x.id===wikiSelected)?wikiDetail(items.find(x=>x.id===wikiSelected)):'<div class="empty">No entries found.</div>')}
@@ -49,16 +137,16 @@ panel('Source stat profile',kv({'HP':num(s.maxHp),'Armor':fmt(s.armor),'Move spe
 `<h3 class="section-title">Ability numbers</h3><div class="table-wrap scroll">${table(['Key','Component','Type','Value','Cooldown'],r.abilities.flatMap(a=>a.lines.map(l=>[esc(a.key),esc(l.label),esc(l.type==='P'?'Physical':l.type==='M'?'Magic':l.type==='H'?'Healing':'Utility'),num(l.value*l.multiplier,2)+esc(l.suffix),a.cooldown?num(a.cooldown,2)+'s':'—'])))}</div><div class="notice">Not included: real hitboxes, boss phases, movement, resource starvation, combo state, pets, champion techniques, Paragon, gems, talismans, procs and unrecognized runtime stat patches. For exact balance use the in-game training dummy to verify.</div>`,badge('SOURCE PROJECTION','blue'))}
 async function calculate(reset=false){let token=++lastRequest;if(reset)sim.rows=[];try{let result=await api('/api/stats',{cls:sim.cls,level:sim.level,talents:sim.talents,equip:sim.equip,rf:sim.rf});if(token!==lastRequest)return;sim.result=result;sim.rows=sim.rows.filter(row=>actions(result).some(a=>a.id===row.id));if(!sim.rows.length){let p=defaultAction(sim.cls,result);if(p)sim.rows=[p]}if(page==='simulator')simRenderResult();setStatus('Build computed from source stat projection.')}catch(e){if(token!==lastRequest)return;$('#sim-result')&&($('#sim-result').innerHTML=panel('Build calculation failed',`<div class="notice">${esc(e.message)}. Previous source data is not changed.</div>`));setStatus(e.message,true)}}
 function setStatus(t,error=false){$('#status').textContent=t;$('#status').classList.toggle('error',error)}
-async function status(){try{const s=await api('/api/status');setStatus(s.busy?'Refreshing GitHub snapshot…':s.last?.error?'Refresh unavailable: '+s.last.error:(s.auto?'Auto refresh: every 5 minutes · ':'Offline mode · ')+(s.last?.message||''),!!s.last?.error);if(D&&s.sha256!==D.meta.sha256){D=await api('/api/catalog');sim.result=null;sim.rows=[];render();if(page==='simulator')calculate(true)}}catch(e){setStatus('Local server unavailable: '+e.message,true)}}
-async function refresh(){const btn=$('#refresh');btn.disabled=true;setStatus('Checking GitHub manifest…');try{let r=await api('/api/refresh',{});D=await api('/api/catalog');sim.result=null;sim.rows=[];render();if(page==='simulator')calculate(true);setStatus(r.message||'Refreshed')}catch(e){setStatus(e.message,true)}finally{btn.disabled=false}}
+async function status(){try{const s=await api('/api/status');setStatus(s.busy?'Refreshing GitHub snapshot…':s.last?.error?'Refresh unavailable: '+s.last.error:(s.auto?'Auto refresh: every 5 minutes · ':'Offline mode · ')+(s.last?.message||''),!!s.last?.error);if(D&&s.sha256!==D.meta.sha256){D=await api('/api/catalog');loot=indexLoot();sim.result=null;sim.rows=[];render();if(page==='simulator')calculate(true)}}catch(e){setStatus('Local server unavailable: '+e.message,true)}}
+async function refresh(){const btn=$('#refresh');btn.disabled=true;setStatus('Checking GitHub manifest…');try{let r=await api('/api/refresh',{});D=await api('/api/catalog');loot=indexLoot();sim.result=null;sim.rows=[];render();if(page==='simulator')calculate(true);setStatus(r.message||'Refreshed')}catch(e){setStatus(e.message,true)}finally{btn.disabled=false}}
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;
-if(d.page||d.go){goto(d.page||d.go);return}
-if(d.wikiTab){wikiTab=d.wikiTab;wikiSearch='';wikiSelected=null;render();return}
-if(d.wikiId){wikiSelected=d.wikiId;updateWikiSelection();return}
+if(d.page||d.go){goto(d.page||d.go);window.scrollTo(0,0);return}
+if(d.wikiTab){if(location.hash==='#wiki/'+d.wikiTab)route();else location.hash='wiki/'+d.wikiTab;return}
+
 if(d.wikiDiff){wikiDiff=d.wikiDiff;updateWikiSelection();return}
-if(d.material||d.boss||d.item){wikiTab=d.material?'materials':d.boss?'bosses':'items';wikiSelected=d.material||d.boss||d.item;wikiSearch='';render();return}
+
 if(d.simClass){sim.cls=d.simClass;sim.talents={};sim.equip={};sim.rf={};sim.rows=[];sim.result=null;goto('simulator');calculate(true);return}
-if(d.target){sim.target=d.target;goto('simulator');return}
+if(d.target){sim.target=d.target;goto('simulator');window.scrollTo(0,0);return}
 if(d.talent){let t=D.classes.find(c=>c.id===sim.cls).talents.find(x=>x.id===d.talent),inc=+d.inc;if(inc>0&&!canTalent(t))return;sim.talents[t.id]=Math.max(0,(sim.talents[t.id]||0)+inc);cleanupTalents();render();calculate(true);return}
 if(d.reset){if(d.reset==='gear'){sim.equip={};sim.rf={}}else sim.talents={};render();calculate(true);return}
 if(d.deleteRow!==undefined){sim.rows.splice(+d.deleteRow,1);simRenderResult();return}
@@ -74,5 +162,6 @@ if(el.id==='sim-level'){sim.level=Math.max(1,Math.min(20,Math.floor(+v||1)));if(
 if(d.gear){sim.equip[d.gear]=v;render();calculate(true);return}
 if(d.rank){let id=sim.equip[d.rank];if(id)sim.rf[id]=Math.max(0,Math.min(5,Math.floor(+v||0)));calculate(true);return}
 if(el.id==='sim-duration')sim.duration=Math.max(1,Math.min(600,+v||100));else if(el.id==='sim-uptime')sim.uptime=Math.max(0,Math.min(100,+v||0));else if(el.id==='sim-target')sim.target=v;else if(el.id==='sim-diff')sim.difficulty=v;else if(el.id==='sim-crit')sim.crit=el.checked;else if(d.row!==undefined){let row=sim.rows[+d.row];if(!row)return;row[d.field]=d.field==='id'?v:Number(v);if(d.field==='id'){let a=actions(sim.result||D.baselines[sim.cls]).find(a=>a.id===v);row.interval=a?.cooldown||1;row.note='Custom action; confirm repeat interval and hit count.'}}else return;simRenderResult()});
-window.addEventListener('hashchange',()=>{let p=location.hash.slice(1);if(p!==page)goto(p)});
-(async()=>{try{D=await api('/api/catalog');goto(location.hash.slice(1)||'dashboard');status();setInterval(status,12000)}catch(e){$('#view').innerHTML=`<div class="notice">Cannot load the companion database: ${esc(e.message)}. Start server.cjs and use the local URL.</div>`}})();
+window.addEventListener('hashchange',()=>{if(D)route()});
+(async()=>{try{D=await api('/api/catalog');loot=indexLoot();route();status();setInterval(status,12000)}catch(e){$('#view').innerHTML=`<div class="notice">Cannot load the companion database: ${esc(e.message)}. Start server.cjs and use the local URL.</div>`}})();
+

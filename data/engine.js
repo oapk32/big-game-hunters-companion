@@ -17,11 +17,11 @@ var TRINKETS = {
   turtleTrinket: { soul: 'turtle', name: 'Trinket of the Tortoise', role: 'Tank · proc', desc: 'When you are hit, 30% chance (every 12 s at most) to raise an arcane shell that absorbs 25% of your health for 6 s and pulses arcane damage when it fades.' },
   houndTrinket: { soul: 'hound', name: 'Trinket of the Hound', role: 'Damage · use', cd: 40, desc: 'Use: hellfire frenzy for 12 s – +40% damage and every hit sets the monster ablaze.' },
   wyrmTrinket: { soul: 'wyrm', name: 'Trinket of the Serpent', role: 'Mobility · passive', desc: '+15% movement speed. After every roll your next hit within 2.5 s deals up to double damage and bursts the sand around the target.' },
-  apeTrinket: { soul: 'ape', name: 'Trinket of the Ape', role: 'Auto-attack · proc', desc: 'Every 6th hit you land triggers a primal ground pound at the target – it deals 160% of that hit as physical damage to everything around it.' },
+  apeTrinket: { soul: 'ape', name: 'Trinket of the Ape', role: 'Auto-attack · proc', desc: 'Every 10th hit you land triggers a primal ground pound at the target – it deals 120% of that hit as physical damage to everything around it.' },
   gargTrinket: { soul: 'garg', name: 'Trinket of the Gargoyle', role: 'Tank · use', cd: 45, desc: 'Use: turn to stone for 2.5 s – immune to everything – then explode in a storm of stone shards.' },
-  wereTrinket: { soul: 'were', name: 'Trinket of the Werewolf', role: 'Damage · passive', desc: 'Blood moon: up to +40% damage the lower your health is, and 2% of all damage you deal heals you.' },
+  wereTrinket: { soul: 'were', name: 'Trinket of the Werewolf', role: 'Damage · passive', desc: 'Blood moon: up to +40% damage the lower your health is, and below 40% health 1% of all damage you deal heals you.' },
   witchTrinket: { soul: 'witch', name: 'Trinket of the Witch', role: 'Magic · use', cd: 35, desc: 'Use: three wailing spirits circle you for 10 s and hurl magic bolts at nearby monsters.' },
-  vampTrinket: { soul: 'vamp', name: 'Trinket of the Vampire', role: 'Magic · proc', desc: 'Magic hits have a 20% chance to release a swarm of blood bats on the target (magic damage, heals you 3%). All magic damage heals you for 2%.' },
+  vampTrinket: { soul: 'vamp', name: 'Trinket of the Vampire', role: 'Magic · proc', desc: 'Magic hits have a 20% chance to release a swarm of blood bats on the target (magic damage, heals you 3%). All magic damage heals you for 0.1%.' },
   golemTrinket: { soul: 'golem', name: 'Trinket of the Golem', role: 'Damage / tank · use', cd: 40, desc: 'Use: your core goes molten – five lava geysers erupt around you over 2.5 s and you take 25% less damage meanwhile.' },
   beeTrinket: { soul: 'bee', name: 'Trinket of the Queen Bee', role: 'Pet · passive', desc: 'A royal Queen Bee flies at your side and stings what you fight. Your bees deal 50% more damage.' },
   pirateTrinket: { soul: 'pirate', name: 'Trinket of the Corsair', role: 'Damage · proc', desc: 'Your hits have a 12% chance (every 4 s at most) to drop a ship\'s cannon beside you. It lights its fuse and fires two cannonballs at the monster – heavy physical damage that bursts around the target.' },
@@ -229,7 +229,7 @@ var TALENTS = [
   { cls: 'barbar', id: 'fury', tree: 0, tier: 0, max: 3, name: 'Long Fury', desc: r => `Frenzy lasts ${(0.5 * r).toFixed(1)} s longer.` },
   { cls: 'barbar', id: 'blades', tree: 0, tier: 1, max: 2, name: 'Whirling Blades', desc: r => `During frenzy +${15 * r}% extra attack speed.` },
   { cls: 'barbar', id: 'thick', tree: 0, tier: 1, max: 2, name: 'Thick Skin', desc: r => `You take ${7 * r}% less damage.` },
-  { cls: 'barbar', id: 'leech', tree: 0, tier: 2, max: 2, name: 'Leech', desc: r => `During frenzy every hit heals you for ${r}% health.` },
+  { cls: 'barbar', id: 'leech', tree: 0, tier: 2, max: 2, name: 'Leech', desc: r => `During frenzy every hit heals you for ${0.5 * r}% health.` },
   { cls: 'barbar', id: 'unstoppable', tree: 0, tier: 3, max: 1, cap: true, name: 'Unstoppable', desc: () => 'Specialization. During frenzy hits do not knock you back or stop you, you take 25% less damage and starting a frenzy resets Spin.' },
   { cls: 'barbar', id: 'heavy', tree: 1, tier: 0, max: 3, name: 'Heavy Axe', desc: r => `+${8 * r}% attack and charged strike damage.` },
   { cls: 'barbar', id: 'crusher', tree: 1, tier: 0, max: 3, name: 'Bone Crusher', desc: r => `Body parts break ${15 * r}% faster.` },
@@ -504,7 +504,7 @@ var TALENTS = [
   { cls: 'wizard', id: 'wzflurry', tree: 1, tier: 0, max: 3, name: 'Sharper Ice', desc: r => `Icicles deal ${15 * r}% more.` },
   { cls: 'wizard', id: 'wztide', tree: 1, tier: 1, max: 2, name: 'Mana Tide', desc: r => `Evocation restores ${20 * r}% more mana.` },
   { cls: 'wizard', id: 'wzres', tree: 1, tier: 1, max: 2, name: 'Deep Reservoir', desc: r => `+${25 * r} maximum mana.` },
-  { cls: 'wizard', id: 'wzstorm', tree: 1, tier: 2, max: 1, name: 'Arctic Focus', desc: () => 'While you evocate you take 30% less damage and heal 3% health per second.' },
+  { cls: 'wizard', id: 'wzstorm', tree: 1, tier: 2, max: 1, name: 'Arctic Focus', desc: () => 'While you evocate you take 30% less damage and heal 2% health per second.' },
   { cls: 'wizard', id: 'wzglacial', tree: 1, tier: 3, max: 1, cap: true, name: 'Glacial Spike', desc: () => 'Specialization. Flurry ends with a huge spike that deals 3× damage and freezes.' },
   { cls: 'wizard', id: 'wzhp', tree: 2, tier: 0, max: 3, name: 'Frost Skin', desc: r => `+${10 * r} health.` },
   { cls: 'wizard', id: 'wzcold', tree: 2, tier: 0, max: 1, name: 'Permafrost', desc: () => 'Ice Block recharges 20% faster and Blink costs 30% less mana.' },
@@ -601,10 +601,10 @@ function gearStats0(id, cls) {
     case 'lycBoots': return { hp: 16, move: 0.07, aspd: 0.05 };
     case 'lycWeapon': return { dmg: 0.12, crit: 0.08, aspd: 0.1 };
     // upír: krádež života (jen z fyzického poškození)
-    case 'vampHelm': return { hp: 18, dmg: 0.04, lifesteal: 0.015 };
-    case 'vampChest': return { hp: 28, dr: 0.03, lifesteal: 0.02 };
-    case 'vampBoots': return { hp: 14, move: 0.07, lifesteal: 0.01 };
-    case 'vampWeapon': return { dmg: 0.15, lifesteal: 0.03 };
+    case 'vampHelm': return { hp: 18, dmg: 0.04, lifesteal: 0.015 / 3 }; // v111: a third of the old life steal on all four
+    case 'vampChest': return { hp: 28, dr: 0.03, lifesteal: 0.02 / 3 };
+    case 'vampBoots': return { hp: 14, move: 0.07, lifesteal: 0.01 / 3 };
+    case 'vampWeapon': return { dmg: 0.15, lifesteal: 0.03 / 3 };
     // gargoyly: odolnost a trny
     case 'golemHelm': return { hp: 28, dr: 0.05 };
     case 'golemChest': return { hp: 48, dr: 0.08, thorns: 0.2 };
@@ -648,7 +648,7 @@ function gearStats0(id, cls) {
   return {};
 }
 var HP_UP = 1.05;
-var HP_REGEN = 2;
+var HP_REGEN = 1;
 var itemHp = g => g && g.hp ? { ...g, hp: Math.round(g.hp * HP_UP * 10) / 10 } : g;
 function computeStats(p) {
   const S = baseStats(p), G = { armor: 0, hp: 0, move: 0, aspd: 0, dr: 0, spell: 0, phys: 0, crit: 0, critPower:0, venomEdge:0, cdr: 0, dmg: 0, thorns: 0, ignite: 0, stam: 0, venom: 0, lifesteal: 0, regen: 0, echo: 0 };
@@ -743,7 +743,7 @@ function baseStats(p) {
       winterDur: 8 + 3 * t('wzlong'), winterR: 72 * (1 + 0.15 * t('wzwide')), winterDmg: 26 * lv, winterCd: 20, flurryCast: 0.975 * ez, winterCast: 1.2 * ez,
       blockDur: 3, blockHeal: 0.07, blockCd: 30 * (t('wzcold') ? 0.8 : 1), novaDmg: 100 * lv, novaR: 86, barrier: t('wzbarrier') > 0, coldSnap: t('wzsnap') > 0,
       maxMana: 100 + 25 * t('wzres'), manaRegen: 4 + 2 * t('xward'), boltMana: 7, flurryMana: Math.round(28 * ez), winterMana: Math.round(36 * ez), blinkMana: Math.round(25 * (t('wzcold') ? 0.7 : 1)),
-      evoMana: 34 * (1 + 0.2 * t('wztide')), evoDr: t('wzstorm') ? 0.3 : 0, evoHeal: t('wzstorm') ? 0.03 : 0,
+      evoMana: 34 * (1 + 0.2 * t('wztide')), evoDr: t('wzstorm') ? 0.3 : 0, evoHeal: t('wzstorm') ? 0.02 : 0,
     };
   }
   if(p.cls==='pyro')return pyStats(base,t,lv,p.level);
@@ -891,7 +891,7 @@ function baseStats(p) {
     ...base, maxHp: Math.round(150 + 6 * (p.level - 1)), moveSpeed: 86,
     autoDmg: 50 * lv * (1 + 0.08 * t('heavy')), autoInterval: 0.58, reach: 32, comboMul: 1.6 + 0.25 * t('combo'),
     partMul: 1 + 0.15 * t('crusher'), dmgTaken: 1 - 0.07 * t('thick'),
-    rageGain: 1 + 0.15 * t('bloodlust'), frenzyDur: 3 + 0.5 * t('fury'), frenzySpeed: 1.5 + 0.15 * t('blades'), leech: 0.01 * t('leech'), unstoppable: t('unstoppable') > 0,
+    rageGain: 1 + 0.15 * t('bloodlust'), frenzyDur: 3 + 0.5 * t('fury'), frenzySpeed: 1.5 + 0.15 * t('blades'), leech: 0.005 * t('leech'), unstoppable: t('unstoppable') > 0,
     chargeTime: 1.1 * (1 - 0.15 * t('windup')), chargeMin: 50 * lv * (1 + 0.08 * t('heavy')), chargeMax: 280 * lv * (1 + 0.08 * t('heavy')), exec: 0.15 * t('exec'), quake: t('quake') > 0,
     axeDmg: 70 * lv * (1 + 0.2 * t('sharp')), boomer: t('boomer'), bleedDps: 10 * t('bleed'), twin: t('twinaxe') > 0,
     dashCd: CD.dash * (1 - 0.1 * t('agile')), dashDist: 92 * (1 + 0.1 * t('agile')), dashDmg: 25 * lv * (1 + t('cutter')),
@@ -910,7 +910,7 @@ function baseStats(p) {
   };
 }
 var CLASS_NAME = { pyro:'Pyromaniac',  hunter: 'Hunter', barbar: 'Barbarian', shaman: 'Shaman', warlock: 'Darkmage', rogue: 'Assassin', alchemist: 'Alchemist', elementalist: 'Elementalist', paladin: 'Paladin', fighter: 'Fighter', bard: 'Bard', hexer: 'Warlock', druid: 'Druid', whunter: 'Witch Hunter', dknight: 'Dark Knight', soldier:'Soldier of Democracy', tinker: 'Tinker', wizard: 'Winter Wizard', trickster: 'Trickster', samurai: 'Samurai', necro: 'Necromancer' };
-var PG_MAX_LV = 50;
+var PG_MAX_LV = 100;
 var FMOVE = {
   1: { name: 'Jab', dur: 0.24, hit: 0.08, reach: 30, arc: 0.8, dmg: 'jabDmg', kick: false },
   2: { name: 'Cross', dur: 0.34, hit: 0.12, reach: 33, arc: 0.85, dmg: 'crossDmg', kick: false, lunge: 60 },
@@ -1010,7 +1010,7 @@ function refinedGearStats(id, cls, rank) {
 var setOf = id => id ? id.replace(/(Helm|Chest|Boots|Weapon)$/, '') : 'base';
 var CLASS_COLOR = { pyro:'#ff6726',  hunter: '#5f9a3a', barbar: '#c8562c', shaman: '#4a8ad8', warlock: '#a0305a', rogue: '#6a4a8a', alchemist: '#c8a040', elementalist: '#3a9ab0', paladin: '#e8c860', fighter: '#c8323a', bard: '#c86ad8', hexer: '#5aff6a', druid: '#8ab85a', whunter: '#b8bcc8', dknight: '#8a2a3a', soldier:'#ffc84d', tinker: '#c8903a', wizard: '#9ad8ff', trickster: '#b06aff', samurai: '#e05a4a', necro: '#5ae0d0' };
 var TRINKET_SOULS = 5;
-var NET_V = 162;
+var NET_V = 166;
 var GEM_OF = { swamp: 'gem_swamp', cave: 'gem_cave', desert: 'gem_desert', jungle: 'gem_jungle', transyl: 'gem_transyl', volcano: 'gem_volcano', frost: 'gem_frost' };
 var GEM_KEYS = Object.values(GEM_OF);
 var HORDE = { leash: Math.round(LEASH * 1.4), wake: 210, normal: [90, 40], heroic: [110, 50], combatMul: 1.1, cap: 16, capExtra: 8, every: 0.45, dropChance: 0.08, healR: 64, healPct: 0.15, resetT: 6 };

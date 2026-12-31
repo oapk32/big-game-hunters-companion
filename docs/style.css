@@ -6,4 +6,53 @@ main{min-width:0;padding:0 34px 0;max-width:1700px;width:100%;margin:auto}.topba
 @media(max-width:1050px){main{padding:0 20px}.shell{grid-template-columns:205px minmax(0,1fr)}.sidebar{padding:24px 10px}.sidebar nav button{font-size:12px}.dashboard-grid,.sim-layout{grid-template-columns:1fr}.hero::after{display:none}.wiki-layout{grid-template-columns:minmax(190px,.75fr) minmax(0,1.4fr)}.talent-grid{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:13px}.metric strong{font-size:27px}}
 @media(max-width:700px){.shell{display:block}.sidebar{height:auto;position:static;padding:13px 12px;border-right:0;border-bottom:1px solid var(--rim);box-shadow:none}.brand{padding:0 0 12px;justify-content:flex-start;font-size:14px}.brand b{font-size:17px}.brand small{display:none}.crest{height:35px;width:34px;font-size:22px}.crest i{height:22px;width:22px}.sidebar nav{grid-template-columns:repeat(3,minmax(0,1fr))}.sidebar nav button{white-space:normal;padding:8px 6px;justify-content:center;text-align:center;flex-direction:column;font-size:11px;gap:6px}.rail-section,.sidebar-bottom{display:none}main{padding:0 12px}.topbar{height:58px}.breadcrumb,.slash{display:none}.topbar #crumb{font-size:11px}.top-actions{gap:6px}.build-pill{font-size:10px}.hero{padding:16px 0}.hero h1{font-size:27px}.hero p{font-size:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.wiki-layout{grid-template-columns:1fr}.cards{max-height:280px}.panel{padding:13px}.editor-row{grid-template-columns:minmax(90px,1fr) 54px 48px 55px 25px;gap:4px}.editor-row input,.editor-row select{padding:5px}.talent-grid{grid-template-columns:1fr}.section-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:minmax(85px,1fr) 1fr 57px}footer{display:block}footer span{display:block;margin-top:6px}}
 
+/* Companion */
+:root{--gold:#edc379;--rim:#82704c80;--rim2:#a18651;--card:#111e19df;--card2:#17261fec;--muted:#c0c4ae;--pix:Georgia,serif}
+html{scroll-behavior:auto}
+body{background:#09110f;color:#f8ecd5}
+.scene,.scene:after{position:fixed;inset:0;pointer-events:none}
+.scene{overflow:hidden;z-index:-1;background:#151712}
+.scene video{width:100%;height:100%;object-fit:cover;transform:scale(1.16);image-rendering:pixelated}
+.scene:after{content:"";background:linear-gradient(90deg,#050e0de8,transparent 76%),linear-gradient(180deg,#07121044,transparent 26%,#071411bf 63%,#071411f5)}
+.mast{display:flex;align-items:center;gap:18px;padding:14px max(4%,(100vw - 1310px)/2);background:#07120fe8;border-bottom:1px solid var(--rim);backdrop-filter:blur(14px)}
+.mast .brand{margin:0;padding:0;display:flex;gap:10px;align-items:center;font: bold 16px/1.05 Georgia;letter-spacing:1.6px;color:var(--gold)}
+.mast nav{display:flex;gap:18px;margin-right:auto;margin-left:4vw}
+.mast button{background:transparent;color:var(--muted);font:600 14px var(--body);border:0;padding:12px}
+.mast nav button.active,.mast button:hover{color:var(--gold);box-shadow:0 2px var(--gold)}
+.mast #motion,.mast #refresh{border:1px solid var(--rim);width:38px;height:38px;padding:0;color:var(--gold)}
+#build,.overline{color:var(--gold);font:700 11px var(--body);letter-spacing:2px}
+main{width:min(92%,1310px);padding:0;margin:auto;min-width:0}
+.banner{padding:clamp(42px,8vh,110px) 0 42px;text-shadow:0 3px 12px #000}
+.overline{display:flex;align-items:center;gap:15px;letter-spacing:4px}
+.overline:before{content:"";width:48px;height:1px;background:var(--gold)}
+.banner h1{font:normal clamp(44px,6.6vw,96px)/1.14 Georgia;margin:10px 0 17px;letter-spacing:-.045em}
+.feature{display:inline-flex;align-items:center;gap:12px;color:#ffdea0;background:#100f0aaa;border:1px solid var(--rim2);padding:10px 19px;font-weight:600}
+.feature span{font-size:8px}
+.filters{scroll-margin:12px}
+.filters .seg{gap:4px;display:flex;flex-wrap:wrap;width:100%;background:#081611da;padding:6px;border:1px solid var(--rim);backdrop-filter:blur(12px)}
+.filters .seg button{flex:auto;font:600 14px var(--body);padding:13px 10px}
+.seg button.active,.btn:not(.ghost){background:linear-gradient(#f7d893,#c49c50);color:#251b0c;border-color:#edc379}
+.panel,.entry,.tile,.filters input,.filters select{background:#0d1b17e8;border:1px solid var(--rim);backdrop-filter:blur(12px);border-radius:3px}
+.entry{display:flex;text-align:left;width:100%;align-items:center;gap:12px;padding:14px;color:var(--light)}
+.entry:hover,.feature:hover,.brand:hover{text-decoration:none}
+.entry.active,.entry:hover{border-color:var(--gold);background:linear-gradient(100deg,#504328ee,#14211bf5)}
+.entry-body{flex:1}
+.entry-body em,.detail-heading h2{font-family:Georgia;font-style:normal}
+.entry-body em{font-size:18px}
+.detail-heading h2{font-size:32px}
+#wiki-detail{scroll-margin:18px;padding:clamp(14px,2.1vw,32px);overflow-wrap:anywhere;min-width:0}
+#wiki-detail p{max-width:80ch;line-height:1.7}
+.still{overflow:hidden;margin:16px 0;border:1px solid var(--rim)}
+.still img{width:100%;display:block;clip-path:inset(7% 0 11%);margin:-4% 0 -6%;image-rendering:pixelated}
+.xref{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#c89e525e}
+.xref:hover{color:#fff3d4;text-decoration-color:currentColor}
+button,.feature,.entry,.xref{transition:transform .18s ease,background-color .2s,color .2s,border-color .2s,filter .2s}
+button:hover,.feature:hover,.entry:hover{transform:translateY(-2px);filter:brightness(1.16)}
+button:active,.feature:active,.entry:active{transform:translateY(1px) scale(.97)}
+.statusline:not(.error){display:none}
+footer{gap:18px;flex-wrap:wrap}
+@media(max-width:850px){.mast{flex-wrap:wrap;gap:8px}.mast nav{order:3;flex-basis:100%;justify-content:center;margin:0;gap:4px}.mast .brand{margin-right:auto}.mast nav button{padding:8px}.wiki-layout{grid-template-columns:1fr}#wiki-list{max-height:230px;overflow:auto}.banner{padding:35px 0}.filters .seg button{font-size:13px;padding:10px 6px}.mast #build{letter-spacing:1px}.filters input{min-width:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}button:hover,.entry:hover,.feature:hover{transform:none}}
+
+
 @media(max-width:700px){.sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr))}}

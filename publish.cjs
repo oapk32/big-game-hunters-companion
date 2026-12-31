@@ -1,6 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),{load}=require('./refresh.cjs'),{engineFrom}=require('./extract.cjs');
 const dir=path.join(__dirname,'docs'),src=path.join(__dirname,'public'),b=load();
 fs.mkdirSync(dir,{recursive:true});
+fs.cpSync(path.join(src,'media'),path.join(dir,'media'),{recursive:true});
 const catalog={...b.catalog};
 for(const key of ['fingerprints','warnings','history','delta'])delete catalog[key];
 fs.writeFileSync(path.join(dir,'catalog.json'),JSON.stringify(catalog));
@@ -20,7 +21,7 @@ async function api(url,body){
 `;
 app=app.slice(0,apiStart)+client+app.slice(gotoStart);
 app=app.replace("page='dashboard'","page='wiki'").replace("['dashboard','wiki','simulator'].includes(p)?p:'dashboard'","['wiki','simulator'].includes(p)?p:'wiki'").replace("{dashboard:'Developer dashboard',wiki:","{wiki:").replace("page==='dashboard'?dashboard():page==='wiki'?wiki():simulator()","page==='wiki'?wiki():simulator()").replace("location.hash.slice(1)||'dashboard'","location.hash.slice(1)||'wiki'").replace("Start server.cjs and use the local URL.","Reload the portal to try again.");
-app=app.slice(0,app.indexOf('function dashboard('))+app.slice(app.indexOf('function wikiData('));
+app=app.slice(0,app.indexOf('function dashboard('))+app.slice(app.indexOf('const art='));
 const start=app.indexOf('async function status('),end=app.indexOf('document.addEventListener(',start);
 if(start<0||end<0)throw Error('Static conversion boundaries missing');
 app=app.slice(0,start)+`async function status(){if(D)setStatus('Source snapshot · '+D.meta.name+' · Updated '+new Date(D.meta.generatedAt).toLocaleDateString())}
@@ -47,3 +48,5 @@ const result=engineFrom(b.engine);
 let response;const context=vm.createContext({self:{postMessage:r=>response=r}});vm.runInContext(worker,context,{timeout:5000});
 for(const cls of catalog.classes){const body={cls:cls.id,level:20};context.self.onmessage({data:{id:1,body}});assert(!response.error,response.error);assert.deepEqual(JSON.parse(JSON.stringify(response.result)),result(body));}
 console.log('Public export: all '+catalog.classes.length+' browser-worker class calculations match local server.');
+
+
