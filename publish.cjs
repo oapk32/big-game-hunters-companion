@@ -2,6 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const dir=path.join(__dirname,'docs'),src=path.join(__dirname,'public'),b=load();
 fs.mkdirSync(dir,{recursive:true});
 fs.cpSync(path.join(src,'media'),path.join(dir,'media'),{recursive:true});
+for(const file of ['icons.js','planner.html','planner.js'])fs.copyFileSync(path.join(src,file),path.join(dir,file));
 const catalog={...b.catalog};
 for(const key of ['fingerprints','warnings','history','delta'])delete catalog[key];
 fs.writeFileSync(path.join(dir,'catalog.json'),JSON.stringify(catalog));

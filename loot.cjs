@@ -1,6 +1,6 @@
 // Read literals from dev.html without evaluating downloaded game code.
 module.exports=function loot(html){
-  const names={oreDiamond:'Diamond'}, rare=[], guides={}, ore={}, souls={horde:'zombie'};
+  const names={oreCopper:'Copper',oreIron:'Iron',oreGold:'Gold',oreDiamond:'Diamond'}, rare=[], guides={}, ore={}, souls={horde:'zombie'};
   const pairs=(pattern,target)=>{
     const line=html.match(pattern)?.[1]||'';
     for(const [,key,value] of line.matchAll(/(\w+):\s*'([^']+)'/g)) target[key]=value;
@@ -24,7 +24,7 @@ module.exports=function loot(html){
     guides[id]={map:map.replaceAll("\\'","'"),desc:desc.replaceAll("\\'","'")};
   }
   for(const [,body] of html.matchAll(/const ORE_MAP(?:_HEROIC|_MYTH)? = \{([^}]+)}/g)){
-    for(const [,region,values] of body.matchAll(/(\w+): \[([\d, ]+)\]/g)) (ore[region]??=[]).push(Number(values.split(',')[3]));
+    for(const [,region,values] of body.matchAll(/(\w+): \[([\d, ]+)\]/g)) (ore[region]??=[]).push(values.split(',').map(Number));
   }
   return {names,rare,guides,ore,souls};
 };

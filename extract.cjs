@@ -43,6 +43,8 @@ function extract(html,meta={}){
  ev('var companionGearOverrides='+JSON.stringify(gearOverrides)+'; var _coreGear=gearStats0; gearStats0=function(id,cls){return companionGearOverrides[id]||_coreGear(id,cls)};',true);
  if(get('CLS_DMG_V42',null))ev('var _coreCompute=computeStats; computeStats=function(p){const S=_coreCompute(p),k=CLS_DMG_V42[p.cls];if(k){S.physMul*=k;S.spellMul*=k}if(S.cdMul<1-CDR_CAP)S.cdMul=1-CDR_CAP;return S};',true);
  ev('var _coreBase=baseStats;baseStats=function(p){const S=_coreBase(p);if(p.cls==="pyro"&&S.pyBlast)S.pyBlast*=0.95;if(p.cls==="tinker"){if(S.turretDmg)S.turretDmg*=1.03*1.05;if(p.talents.tkscav)S.partChance=1;}if(p.cls==="hexer"&&S.drainDmg){const lv=S.drainDmg/4.6;S.markDmg=0;S.sigilDps=4*lv*HEX_V43;S.sigilBurst=22*lv*HEX_V43;S.reapDmg=40*lv*HEX_V43;S.reapPer=2;S.curseDps*=HEX_V43}return S};',true);
+ const guard=html.match(/var GUARD = \(\(\) => \{\s*const max = (\d+), per = \d+, cd = (\d+)/);
+ if(guard)ctx.GUARD={max:Number(guard[1]),cd:Number(guard[2])};
  const classes=get('CLASSES',[]),names=get('CLASS_NAME',{}),color=get('CLASS_COLOR',{}),tips=get('CLASS_TIPS',{}),roles=get('CLASS_ROLE_SHORT',{}),trees=get('TREES',{}),talents=get('TALENTS',[]),champs=get('CHAMP',{}),bosses=get('BOSS_DEF',{}),maps=get('MAPS',{});
  // Extract literal metadata for runtime talents without executing their effects.
  for(const n of body){const e=n.expression;if(e?.type==='CallExpression'&&e.callee.name==='txAdd'&&e.arguments.slice(0,6).every(a=>a.type==='Literal')){const [cls,tree,tier,id,name,desc]=e.arguments.slice(0,6).map(a=>a.value);if(!talents.some(t=>t.id===id&&t.cls===cls))talents.push({cls,tree,tier,id,name,desc,max:1,tx:1});}
