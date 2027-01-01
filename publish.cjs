@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const dir=path.join(__dirname,'docs'),src=path.join(__dirname,'public'),b=load();
 fs.mkdirSync(dir,{recursive:true});
 fs.cpSync(path.join(src,'media'),path.join(dir,'media'),{recursive:true});
-for(const file of ['icons.js','planner.html','planner.js'])fs.copyFileSync(path.join(src,file),path.join(dir,file));
+for(const file of ['gear.js','icons.js','planner.html','planner.js'])fs.copyFileSync(path.join(src,file),path.join(dir,file));
 const catalog={...b.catalog};
 for(const key of ['fingerprints','warnings','history','delta'])delete catalog[key];
 fs.writeFileSync(path.join(dir,'catalog.json'),JSON.stringify(catalog));
@@ -21,7 +21,7 @@ async function api(url,body){
 }
 `;
 app=app.slice(0,apiStart)+client+app.slice(gotoStart);
-app=app.replace("page='dashboard'","page='wiki'").replace("['dashboard','wiki','simulator'].includes(p)?p:'dashboard'","['wiki','simulator'].includes(p)?p:'wiki'").replace("{dashboard:'Developer dashboard',wiki:","{wiki:").replace("page==='dashboard'?dashboard():page==='wiki'?wiki():simulator()","page==='wiki'?wiki():simulator()").replace("location.hash.slice(1)||'dashboard'","location.hash.slice(1)||'wiki'").replace("Start server.cjs and use the local URL.","Reload the portal to try again.");
+app=app.replace("page='dashboard'","page='wiki'").replace("['dashboard','wiki','simulator','patches'].includes(p)?p:'dashboard'","['wiki','simulator','patches'].includes(p)?p:'wiki'").replace("{dashboard:'Developer dashboard',wiki:","{wiki:").replace("page==='dashboard'?dashboard():page==='wiki'?wiki():simulator()","page==='wiki'?wiki():simulator()").replace("location.hash.slice(1)||'dashboard'","location.hash.slice(1)||'wiki'").replace("Start server.cjs and use the local URL.","Reload the portal to try again.");
 app=app.slice(0,app.indexOf('function dashboard('))+app.slice(app.indexOf('const art='));
 const start=app.indexOf('async function status('),end=app.indexOf('document.addEventListener(',start);
 if(start<0||end<0)throw Error('Static conversion boundaries missing');
